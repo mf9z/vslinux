@@ -14,7 +14,7 @@ jobs:
       matrix:
         build_type: [Debug, Release]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install dependencies
         run: |
@@ -31,7 +31,8 @@ jobs:
           -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
 
       - name: Build
-        run: cmake --build build --parallel
+        # -k 0: keep going, so one run reports every error
+        run: cmake --build build --parallel -- -k 0
 
       - name: Test
         run: ctest --test-dir build --output-on-failure

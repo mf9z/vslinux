@@ -41,8 +41,12 @@ public:
     QString text;
     void refresh()
     {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
         beginFilterChange();
         endFilterChange();
+#else
+        invalidateRowsFilter(); // deprecated in 6.13, but all there is before 6.9
+#endif
     }
 
 protected:
