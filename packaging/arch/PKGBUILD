@@ -1,18 +1,25 @@
-# Maintainer: Visual Studio Linux contributors
-pkgname=vslinux
+# Builds the latest commit of https://github.com/mf9z/vslinux
+pkgname=vslinux-git
 pkgver=17.0.0
 pkgrel=1
-pkgdesc="A Visual Studio 2022 style C/C++ IDE for Linux, powered by GCC and GDB"
+pkgdesc="Visual Studio Linux: a Visual Studio 2022 style C/C++ IDE, powered by GCC and GDB"
 arch=('x86_64' 'aarch64')
-url="https://github.com/vslinux/vslinux"
+url="https://github.com/mf9z/vslinux"
 license=('MIT')
 depends=('qt6-base' 'qt6-svg' 'gcc' 'gdb')
-makedepends=('cmake' 'ninja')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+makedepends=('git' 'cmake' 'ninja')
+provides=('vslinux')
+conflicts=('vslinux')
+source=("vslinux::git+$url.git")
 sha256sums=('SKIP')
 
+pkgver() {
+    cd vslinux
+    printf '17.0.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
 build() {
-    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    cmake -S vslinux -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DVSL_BUILD_TESTS=OFF
@@ -21,5 +28,5 @@ build() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install build
-    install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 vslinux/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

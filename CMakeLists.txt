@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.21)
 project(VisualStudioLinux
     VERSION 17.0.0
     DESCRIPTION "A Visual Studio 2022 style C/C++ IDE for Linux, powered by GCC and GDB"
-    HOMEPAGE_URL "https://github.com/vslinux/vslinux"
+    HOMEPAGE_URL "https://github.com/mf9z/vslinux"
     LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
