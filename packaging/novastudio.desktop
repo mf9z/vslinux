@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=NovaStudio
+GenericName=Integrated Development Environment
+Comment=C/C++ IDE in the style of Visual Studio 2022, powered by GCC and GDB
+Exec=novastudio %F
+Icon=novastudio
+Terminal=false
+Categories=Development;IDE;Qt;
+Keywords=C++;C;IDE;GCC;GDB;Debugger;Visual;Studio;
+MimeType=text/x-c++src;text/x-csrc;text/x-c++hdr;text/x-chdr;
+StartupWMClass=novastudio

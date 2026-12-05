@@ -1,0 +1,25 @@
+# Maintainer: NovaStudio contributors
+pkgname=novastudio
+pkgver=17.0.0
+pkgrel=1
+pkgdesc="A Visual Studio 2022 style C/C++ IDE for Linux, powered by GCC and GDB"
+arch=('x86_64' 'aarch64')
+url="https://github.com/novastudio/novastudio"
+license=('MIT')
+depends=('qt6-base' 'qt6-svg' 'gcc' 'gdb')
+makedepends=('cmake' 'ninja')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DNOVA_BUILD_TESTS=OFF
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,9 @@
+{
+    "format": "NovaStudio Solution",
+    "version": 1,
+    "name": "Demo",
+    "startupProject": "Demo",
+    "configurations": ["Debug", "Release"],
+    "platforms": ["x64", "x86"],
+    "projects": ["Demo/Demo.nproj"]
+}

@@ -1,0 +1,19 @@
+{
+    "name": "Demo",
+    "type": "application",
+    "language": "c++",
+    "files": [
+        { "path": "main.cpp", "filter": "Source Files" },
+        { "path": "Shapes.cpp", "filter": "Source Files" },
+        { "path": "Shapes.h", "filter": "Header Files" }
+    ],
+    "includeDirs": [],
+    "defines": [],
+    "libraries": [],
+    "cxxStandard": "c++20",
+    "warningLevel": "extra",
+    "outputDir": "$(SolutionDir)bin/$(Configuration)",
+    "intermediateDir": "$(ProjectDir)obj/$(Configuration)",
+    "targetName": "$(ProjectName)",
+    "workingDirectory": "$(ProjectDir)"
+}
