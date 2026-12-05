@@ -391,7 +391,7 @@ void SolutionExplorer::deleteItem(QTreeWidgetItem *item)
     if (!m_solution || item->data(0, KindRole).toInt() != KindFile)
         return;
     const QString path = item->data(0, PathRole).toString();
-    QMessageBox box(QMessageBox::Question, QStringLiteral("NovaStudio"),
+    QMessageBox box(QMessageBox::Question, QStringLiteral("Visual Studio Linux"),
                     tr("Choose Remove to remove '%1' from the project.\nChoose Delete to move it to the trash.")
                         .arg(QFileInfo(path).fileName()),
                     QMessageBox::Cancel, this);

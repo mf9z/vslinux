@@ -410,7 +410,7 @@ bool Solution::save(QString *error)
     if (folderMode)
         return true;
     QJsonObject o;
-    o.insert(QStringLiteral("format"), QStringLiteral("NovaStudio Solution"));
+    o.insert(QStringLiteral("format"), QStringLiteral("Visual Studio Linux Solution"));
     o.insert(QStringLiteral("version"), 1);
     o.insert(QStringLiteral("name"), name);
     o.insert(QStringLiteral("startupProject"), startupProject);

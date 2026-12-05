@@ -110,5 +110,14 @@ void Runner::run(const QString &program, const QString &arguments, const QString
         emit finished(code);
         proc->deleteLater();
     });
-    proc->startCommand(cmd);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc, program](QProcess::ProcessError e) {
+        if (e != QProcess::FailedToStart)
+            return;
+        emit output(tr("Unable to start program '%1'.\n%2").arg(program, proc->errorString()));
+        emit finished(-1);
+        proc->deleteLater();
+    });
+    // Not startCommand(cmd): cmd is quoted for a POSIX shell, which
+    // QProcess::splitCommand does not understand.
+    proc->start(program, QProcess::splitCommand(arguments));
 }

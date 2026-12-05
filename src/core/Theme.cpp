@@ -109,7 +109,7 @@ const QList<Theme::RoleInfo> &Theme::roles()
         {"panelText", "Tool window text", "Tool windows"},
         {"panelHeader", "Tool window title", "Tool windows"},
         {"panelHeaderText", "Tool window title text", "Tool windows"},
-        {"panelHeaderActive", "Active tool window title", "Tool windows"},
+        {"panelHeaderActive", "Active tool window accent", "Tool windows"},
         {"panelHeaderActiveText", "Active tool window title text", "Tool windows"},
         {"listHover", "List hover", "Tool windows"},
         {"listSelection", "List selection (inactive)", "Tool windows"},

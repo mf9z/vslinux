@@ -42,7 +42,7 @@ jobs:
         if: matrix.build_type == 'Release'
         run: |
           export XDG_CONFIG_HOME=$(mktemp -d) XDG_DATA_HOME=$(mktemp -d)
-          QT_QPA_PLATFORM=offscreen ./build/src/novastudio --screenshot main.png examples/Demo/Demo.nsln
+          QT_QPA_PLATFORM=offscreen ./build/src/vslinux --screenshot main.png examples/Demo/Demo.nsln
           test -s main.png
 
       - uses: actions/upload-artifact@v4

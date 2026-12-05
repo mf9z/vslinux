@@ -3,11 +3,11 @@
 # --screenshot mode. Uses a throw-away settings directory so your own
 # configuration is never touched.
 #
-#   scripts/screenshots.sh [path/to/novastudio]
+#   scripts/screenshots.sh [path/to/vslinux]
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-bin="${1:-$root/build/release/src/novastudio}"
+bin="${1:-$root/build/release/src/vslinux}"
 out="$root/docs/images"
 demo="$root/examples/Demo"
 tmp="$(mktemp -d)"
@@ -24,6 +24,9 @@ shot main-dark   "$demo/Demo.nsln"
 shot main-light  --theme Light "$demo/Demo.nsln"
 shot main-blue   --theme Blue "$demo/Demo.nsln"
 shot debugging   --screenshot-delay 7000 --screenshot-debug-at "$demo/Demo/main.cpp:15" "$demo/Demo.nsln"
+mkdir -p "$tmp/hello"
+printf '#include <iostream>\n\nint main()\n{\n    std::cout << "Hello World!" << std::endl;\n    return 0;\n}\n' > "$tmp/hello/main.cpp"
+shot quick-run   --screenshot-delay 3000 --screenshot-quick-run "$tmp/hello/main.cpp"
 shot start-window --screenshot-of start --screenshot-delay 1200
 shot new-project  --screenshot-of newproject --screenshot-delay 1200
 shot themes       --screenshot-of themes --screenshot-delay 1200

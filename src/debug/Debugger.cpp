@@ -75,8 +75,8 @@ void Debugger::openConsole()
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     const QString id = QUuid::createUuid().toString(QUuid::Id128).left(12);
-    m_ttyFile = dir + QStringLiteral("/novastudio-tty-") + id;
-    m_pidFile = dir + QStringLiteral("/novastudio-pid-") + id;
+    m_ttyFile = dir + QStringLiteral("/vslinux-tty-") + id;
+    m_pidFile = dir + QStringLiteral("/vslinux-pid-") + id;
     // The console shell parks in a sleep loop so the debuggee owns stdin.
     // SIGUSR1 = "session over": wait for a key like the VS console host.
     const QString script = QStringLiteral(

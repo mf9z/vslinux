@@ -1,6 +1,6 @@
 # Theming
 
-NovaStudio's whole UI is driven by a single colour **theme**: the window chrome,
+Visual Studio Linux's whole UI is driven by a single colour **theme**: the window chrome,
 tool windows, dialogs, the editor and the syntax highlighting. Five themes are
 built in (Dark, Light, Blue, Midnight Purple, High Contrast), and you can create
 your own in the theme editor or by hand.
@@ -28,7 +28,7 @@ Themes are JSON files. Built-ins are compiled into the binary (see
 `resources/themes/`). User themes live in:
 
 ```
-~/.local/share/NovaStudio/NovaStudio/themes/*.json
+~/.local/share/VisualStudioLinux/VisualStudioLinux/themes/*.json
 ```
 
 A theme can **inherit** from another theme and override only what it changes:
@@ -114,7 +114,7 @@ editor reads `editor.*` and `syntax.*` roles directly. Switching themes emits
 | `panelText` | Tool window text |
 | `panelHeader` | Tool window title |
 | `panelHeaderText` | Tool window title text |
-| `panelHeaderActive` | Active tool window title |
+| `panelHeaderActive` | Active tool window accent |
 | `panelHeaderActiveText` | Active tool window title text |
 | `listHover` | List hover |
 | `listSelection` | List selection (inactive) |

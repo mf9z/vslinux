@@ -24,15 +24,15 @@
 StartWindow::StartWindow(QWidget *parent)
     : QDialog(parent)
 {
-    setWindowTitle(QStringLiteral("NovaStudio 2022"));
-    setWindowIcon(QIcon(QStringLiteral(":/icons/app/novastudio.svg")));
+    setWindowTitle(QStringLiteral("Visual Studio Linux"));
+    setWindowIcon(QIcon(QStringLiteral(":/icons/app/vslinux.svg")));
     resize(1000, 640);
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(40, 28, 40, 24);
     root->setSpacing(18);
 
-    auto *title = new QLabel(QStringLiteral("NovaStudio 2022"), this);
+    auto *title = new QLabel(QStringLiteral("Visual Studio Linux"), this);
     title->setObjectName(QStringLiteral("StartTitle"));
     root->addWidget(title);
 
@@ -68,7 +68,7 @@ StartWindow::StartWindow(QWidget *parent)
     right->addWidget(makeCard(QStringLiteral("git-clone"), tr("Clone a repository"),
                               tr("Get code from an online repository like GitHub or GitLab"), Choice::Clone));
     right->addWidget(makeCard(QStringLiteral("open"), tr("Open a project or solution"),
-                              tr("Open a local NovaStudio project or .nsln file"), Choice::OpenSolution));
+                              tr("Open a local Visual Studio Linux project or .nsln file"), Choice::OpenSolution));
     right->addWidget(makeCard(QStringLiteral("open-folder"), tr("Open a local folder"),
                               tr("Navigate and edit code within any folder"), Choice::OpenFolder));
     right->addWidget(makeCard(QStringLiteral("new-project"), tr("Create a new project"),
@@ -145,7 +145,7 @@ QWidget *StartWindow::makeCard(const QString &icon, const QString &title, const 
         case Choice::OpenSolution: {
             const QString p = QFileDialog::getOpenFileName(this, tr("Open Project/Solution"),
                                                            Settings::str(QStringLiteral("env/projectsLocation")),
-                                                           tr("NovaStudio solutions (*.nsln *.nproj);;C/C++ files (*.c *.cpp *.h *.hpp);;All files (*)"));
+                                                           tr("Visual Studio Linux solutions (*.nsln *.nproj);;C/C++ files (*.c *.cpp *.h *.hpp);;All files (*)"));
             if (p.isEmpty())
                 return;
             m_path = p;
@@ -199,7 +199,7 @@ void StartWindow::populateRecent(const QString &filter)
         it->setToolTip(p);
     }
     if (m_recent->count() == 0) {
-        auto *it = new QListWidgetItem(tr("As you use NovaStudio, any projects, folders, or files that you open\nwill show up here for quick access."), m_recent);
+        auto *it = new QListWidgetItem(tr("As you use Visual Studio Linux, any projects, folders, or files that you open\nwill show up here for quick access."), m_recent);
         it->setFlags(Qt::NoItemFlags);
     }
 }

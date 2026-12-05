@@ -132,7 +132,8 @@ void ThemePreview::paintEvent(QPaintEvent *)
     const QRect se(body.right() - seW, body.top(), seW, body.height());
     p.fillRect(se, c("panel"));
     const QRect seHead(se.left(), se.top(), se.width(), lh + 2);
-    p.fillRect(seHead, c("panelHeaderActive"));
+    p.fillRect(seHead, c("panelHeader"));
+    p.fillRect(QRect(seHead.left(), seHead.top(), seHead.width(), 2), c("panelHeaderActive"));
     p.setPen(c("panelHeaderActiveText"));
     p.drawText(seHead.adjusted(6, 0, 0, 0), Qt::AlignVCenter, QStringLiteral("Solution Explorer"));
     int y = seHead.bottom() + 4;
@@ -186,7 +187,7 @@ void ThemePreview::paintEvent(QPaintEvent *)
         {{"syntax.keyword", "int "}, {"syntax.function", "main"}, {"syntax.operator", "()"}},
         {{"syntax.operator", "{"}},
         {{"syntax.plain", "    "}, {"syntax.keyword", "const "}, {"syntax.type", "std::string "},
-         {"syntax.plain", "name "}, {"syntax.operator", "= "}, {"syntax.string", "\"Nova\""}, {"syntax.operator", ";"}},
+         {"syntax.plain", "name "}, {"syntax.operator", "= "}, {"syntax.string", "\"Linux\""}, {"syntax.operator", ";"}},
         {{"syntax.plain", "    "}, {"syntax.control", "for "}, {"syntax.operator", "("}, {"syntax.keyword", "int "},
          {"syntax.plain", "i "}, {"syntax.operator", "= "}, {"syntax.number", "0"}, {"syntax.operator", "; "},
          {"syntax.plain", "i "}, {"syntax.operator", "< "}, {"syntax.number", "3"}, {"syntax.operator", "; ++"},

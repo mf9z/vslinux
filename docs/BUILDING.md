@@ -1,4 +1,4 @@
-# Building NovaStudio
+# Building Visual Studio Linux
 
 ## Requirements
 
@@ -20,15 +20,15 @@ cmake --preset debug   && cmake --build --preset debug     # -g, no LTO
 ctest --preset release
 ```
 
-The binary is `build/<preset>/src/novastudio`.
+The binary is `build/<preset>/src/vslinux`.
 
 ## Options
 
 | Option | Default | Effect |
 |---|---|---|
-| `NOVA_BUILD_TESTS` | `ON` | Build the QtTest suites in `tests/`. |
-| `NOVA_ENABLE_LTO` | `ON` | Link-time optimisation for Release builds (when the toolchain supports it). |
-| `NOVA_NATIVE` | `OFF` | Add `-march=native`. Use it for a personal build, not for packages. |
+| `VSL_BUILD_TESTS` | `ON` | Build the QtTest suites in `tests/`. |
+| `VSL_ENABLE_LTO` | `ON` | Link-time optimisation for Release builds (when the toolchain supports it). |
+| `VSL_NATIVE` | `OFF` | Add `-march=native`. Use it for a personal build, not for packages. |
 
 ## Tests
 
@@ -45,11 +45,13 @@ The binary is `build/<preset>/src/novastudio`.
 | `tst_breakpoints` | Breakpoint store and line tracking. |
 | `tst_buildmanager` | Real GCC builds: incremental, header changes, errors, flag changes, clean. |
 | `tst_debugger` | Real GDB session: breakpoints, locals, evaluate, stepping, exit code. |
+| `tst_quickrun` | Quick Run end to end: a lone hello-world `main.cpp` is built and run; compile errors stop the run. |
+| `tst_perf` | Performance benchmarks with regression thresholds (see [PERFORMANCE.md](PERFORMANCE.md)). |
 
 ## Screenshots
 
 `scripts/screenshots.sh [build-dir]` regenerates `docs/images/*.png` by running
-NovaStudio headlessly (`--screenshot`, `--screenshot-of`, `--theme`,
+Visual Studio Linux headlessly (`--screenshot`, `--screenshot-of`, `--theme`,
 `--screenshot-debug-at`) with a temporary config directory.
 
 ## Installing and packaging
@@ -60,5 +62,5 @@ cmake --build --preset release
 sudo cmake --install build/release
 ```
 
-This installs the binary, `novastudio.desktop`, and the scalable icon. An Arch
+This installs the binary, `vslinux.desktop`, and the scalable icon. An Arch
 `PKGBUILD` is in `packaging/arch/`.

@@ -209,7 +209,7 @@ bool DocumentTabs::closeView(int index)
         return true;
     }
     if (v->isModified()) {
-        const auto r = QMessageBox::question(this, QStringLiteral("NovaStudio"),
+        const auto r = QMessageBox::question(this, QStringLiteral("Visual Studio Linux"),
                                              tr("Save changes to the following items?\n\n%1").arg(v->displayName()),
                                              QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
                                              QMessageBox::Save);
@@ -233,7 +233,7 @@ bool DocumentTabs::confirmCloseAll()
             modified << v->displayName();
     if (modified.isEmpty())
         return true;
-    const auto r = QMessageBox::question(this, QStringLiteral("NovaStudio"),
+    const auto r = QMessageBox::question(this, QStringLiteral("Visual Studio Linux"),
                                          tr("Save changes to the following items?\n\n%1").arg(modified.join(u'\n')),
                                          QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
                                          QMessageBox::Save);

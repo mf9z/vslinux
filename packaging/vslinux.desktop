@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=NovaStudio
+Name=Visual Studio Linux
 GenericName=Integrated Development Environment
 Comment=C/C++ IDE in the style of Visual Studio 2022, powered by GCC and GDB
-Exec=novastudio %F
-Icon=novastudio
+Exec=vslinux %F
+Icon=vslinux
 Terminal=false
 Categories=Development;IDE;Qt;
 Keywords=C++;C;IDE;GCC;GDB;Debugger;Visual;Studio;
 MimeType=text/x-c++src;text/x-csrc;text/x-c++hdr;text/x-chdr;
-StartupWMClass=novastudio
+StartupWMClass=vslinux

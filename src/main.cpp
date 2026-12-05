@@ -5,6 +5,7 @@
 #include "dialogs/StartWindow.h"
 #include "ui/MainWindow.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QFileInfo>
@@ -15,16 +16,16 @@
 
 int main(int argc, char *argv[])
 {
-    // Resources live in the novacore static library and must be registered.
+    // Resources live in the vslcore static library and must be registered.
     Q_INIT_RESOURCE(resources);
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("NovaStudio"));
-    QApplication::setOrganizationName(QStringLiteral("NovaStudio"));
-    QApplication::setApplicationVersion(QStringLiteral(NOVA_VERSION));
-    QApplication::setApplicationDisplayName(QStringLiteral("NovaStudio"));
-    QApplication::setDesktopFileName(QStringLiteral("novastudio"));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app/novastudio.svg")));
+    QApplication::setApplicationName(QStringLiteral("VisualStudioLinux"));
+    QApplication::setOrganizationName(QStringLiteral("VisualStudioLinux"));
+    QApplication::setApplicationVersion(QStringLiteral(VSL_VERSION));
+    QApplication::setApplicationDisplayName(QStringLiteral("Visual Studio Linux"));
+    QApplication::setDesktopFileName(QStringLiteral("vslinux"));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app/vslinux.svg")));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("A Visual Studio 2022 style C/C++ IDE for Linux"));
@@ -50,6 +51,9 @@ int main(int argc, char *argv[])
                                  QStringLiteral("file:line"));
     parser.addOption(shotSize);
     parser.addOption(shotDebug);
+    QCommandLineOption shotQuickRun(QStringLiteral("screenshot-quick-run"),
+                                    QStringLiteral("Quick Run the opened file before the screenshot."));
+    parser.addOption(shotQuickRun);
     parser.addPositionalArgument(QStringLiteral("path"), QStringLiteral("Solution, project, folder or file to open."), QStringLiteral("[path...]"));
     parser.process(app);
 
@@ -94,6 +98,13 @@ int main(int argc, char *argv[])
                 const QString spec = parser.value(shotDebug);
                 Settings::set(QStringLiteral("debug/externalConsole"), false);
                 w.debugToLine(QFileInfo(spec.section(u':', 0, -2)).absoluteFilePath(), spec.section(u':', -1).toInt());
+            }
+            if (parser.isSet(shotQuickRun)) {
+                Settings::set(QStringLiteral("debug/terminal"), QStringLiteral("none")); // output into the IDE
+                QTimer::singleShot(200, &w, [&w] {
+                    if (auto *quick = w.findChild<QAction *>(QStringLiteral("debug.quickRun")))
+                        quick->trigger();
+                });
             }
         }
         target->show();

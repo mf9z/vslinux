@@ -1,14 +1,45 @@
 #include "ToolWindowHeader.h"
 
 #include "core/IconProvider.h"
+#include "core/ThemeManager.h"
 
 #include <QDockWidget>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
+#include <QPainter>
 #include <QStyle>
 #include <QToolBar>
 #include <QToolButton>
+
+namespace {
+
+// The dotted "grip" texture VS 2022 draws between a tool window's title and
+// its buttons.
+class GripFill : public QWidget
+{
+public:
+    explicit GripFill(QWidget *parent)
+        : QWidget(parent)
+    {
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setFixedHeight(5);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        QColor c = ThemeManager::instance().color(QStringLiteral("panelHeaderText"));
+        c.setAlphaF(0.35);
+        for (int y = 0; y < height(); y += 4)
+            for (int x = (y / 4 % 2) * 2; x < width(); x += 4)
+                p.fillRect(x, y, 1, 1, c);
+    }
+};
+
+} // namespace
 
 ToolWindowHeader::ToolWindowHeader(QDockWidget *dock)
     : QWidget(dock)
@@ -21,7 +52,10 @@ ToolWindowHeader::ToolWindowHeader(QDockWidget *dock)
     h->setContentsMargins(8, 3, 2, 3);
     h->setSpacing(1);
     m_title = new QLabel(dock->windowTitle(), this);
-    h->addWidget(m_title, 1);
+    h->addWidget(m_title);
+    h->addSpacing(6);
+    h->addWidget(new GripFill(this), 1, Qt::AlignVCenter);
+    h->addSpacing(4);
 
     auto *menuBtn = new QToolButton(this);
     IconProvider::bind(menuBtn, QStringLiteral("dropdown"));

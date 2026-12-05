@@ -3,7 +3,7 @@
         <file>icons/add-existing.svg</file>
         <file>icons/add.svg</file>
         <file>icons/alphabetical.svg</file>
-        <file>icons/app/novastudio.svg</file>
+        <file>icons/app/vslinux.svg</file>
         <file>icons/arrow-down.svg</file>
         <file>icons/arrow-up.svg</file>
         <file>icons/attach.svg</file>
@@ -80,6 +80,7 @@
         <file>icons/project-cpp.svg</file>
         <file>icons/project-lib.svg</file>
         <file>icons/properties.svg</file>
+        <file>icons/quick-run.svg</file>
         <file>icons/radio-dot.svg</file>
         <file>icons/rebuild.svg</file>
         <file>icons/redo.svg</file>

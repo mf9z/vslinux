@@ -1,5 +1,5 @@
 # Core library: everything except main(), so the tests can link against it.
-add_library(novacore STATIC
+add_library(vslcore STATIC
     core/Settings.cpp            core/Settings.h
     core/Theme.cpp               core/Theme.h
     core/ThemeManager.cpp        core/ThemeManager.h
@@ -46,24 +46,24 @@ add_library(novacore STATIC
 )
 
 # Icons and themes are compiled into the library (Q_INIT_RESOURCE in main).
-set_target_properties(novacore PROPERTIES AUTORCC ON)
-target_include_directories(novacore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(novacore PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::Concurrent)
-target_compile_definitions(novacore PUBLIC
-    NOVA_VERSION="${PROJECT_VERSION}"
+set_target_properties(vslcore PROPERTIES AUTORCC ON)
+target_include_directories(vslcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(vslcore PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::Concurrent)
+target_compile_definitions(vslcore PUBLIC
+    VSL_VERSION="${PROJECT_VERSION}"
     QT_USE_QSTRINGBUILDER
     QT_NO_FOREACH)
-target_compile_options(novacore PUBLIC
+target_compile_options(vslcore PUBLIC
     -Wall -Wextra -Wno-unused-parameter
-    $<$<BOOL:${NOVA_NATIVE}>:-march=native>)
+    $<$<BOOL:${VSL_NATIVE}>:-march=native>)
 
-qt_add_executable(novastudio main.cpp)
-target_link_libraries(novastudio PRIVATE novacore)
-set_target_properties(novastudio PROPERTIES OUTPUT_NAME novastudio)
+qt_add_executable(vslinux main.cpp)
+target_link_libraries(vslinux PRIVATE vslcore)
+set_target_properties(vslinux PROPERTIES OUTPUT_NAME vslinux)
 
 include(GNUInstallDirs)
-install(TARGETS novastudio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${CMAKE_SOURCE_DIR}/packaging/novastudio.desktop
+install(TARGETS vslinux RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_SOURCE_DIR}/packaging/vslinux.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_SOURCE_DIR}/resources/icons/app/novastudio.svg
+install(FILES ${CMAKE_SOURCE_DIR}/resources/icons/app/vslinux.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)

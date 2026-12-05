@@ -17,7 +17,7 @@
     "panel": "#000000",
     "panelHeader": "#000000",
     "panelHeaderActive": "#1AEBFF",
-    "panelHeaderActiveText": "#000000",
+    "panelHeaderActiveText": "#1AEBFF",
     "border": "#FFFFFF",
     "tabStrip": "#000000",
     "tab": "#000000",

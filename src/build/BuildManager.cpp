@@ -277,7 +277,7 @@ void BuildManager::beginProject(Project *p)
     const QByteArray fingerprint = QCryptographicHash::hash(
         (cxxFlags.join(u'\x1f') + u'\x1e' + cFlags.join(u'\x1f') + Settings::str(QStringLiteral("build/cxx"))
          + Settings::str(QStringLiteral("build/cc"))).toUtf8(), QCryptographicHash::Sha1).toHex();
-    const QString fpPath = intDir + QStringLiteral("/.nova-flags");
+    const QString fpPath = intDir + QStringLiteral("/.vsl-flags");
     bool flagsChanged = true;
     {
         QFile fp(fpPath);

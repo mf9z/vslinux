@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something NovaStudio should do
+about: Suggest something Visual Studio Linux should do
 labels: enhancement
 ---
 

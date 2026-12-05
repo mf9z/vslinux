@@ -24,7 +24,7 @@ TitleBar::TitleBar(QMenuBar *menuBar, QWidget *window, bool customFrame)
     h->setSpacing(4);
 
     m_logo = new QLabel(this);
-    m_logo->setPixmap(QIcon(QStringLiteral(":/icons/app/novastudio.svg")).pixmap(QSize(20, 20), devicePixelRatioF()));
+    m_logo->setPixmap(QIcon(QStringLiteral(":/icons/app/vslinux.svg")).pixmap(QSize(20, 20), devicePixelRatioF()));
     m_logo->setFixedSize(28, 30);
     m_logo->setAlignment(Qt::AlignCenter);
     h->addWidget(m_logo);

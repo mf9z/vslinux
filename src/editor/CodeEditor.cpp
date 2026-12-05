@@ -567,12 +567,11 @@ void CodeEditor::paintEvent(QPaintEvent *e)
                 else
                     lastIndentCols = cols;
                 q.setPen(guidePen);
-                for (int col = m_tabSize; col < cols; col += m_tabSize) {
+                // VS draws the structure guide at the indentation of the enclosing
+                // scope, so the outermost guide sits at column 0.
+                for (int col = 0; col < cols; col += m_tabSize) {
                     const qreal x = left + col * space + 0.5;
                     q.drawLine(QPointF(x, top), QPointF(x, top + h));
-                }
-                if (cols > 0 && !blank) {
-                    // guide at indentation 0 < col < cols already drawn
                 }
             }
             // Folded adornment: "..." box after the line.

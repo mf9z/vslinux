@@ -1,7 +1,7 @@
 # Architecture
 
-NovaStudio is a single Qt 6 Widgets application. Everything except `main()` is
-compiled into the static library `novacore`, so the tests link the same code
+Visual Studio Linux is a single Qt 6 Widgets application. Everything except `main()` is
+compiled into the static library `vslcore`, so the tests link the same code
 the IDE runs.
 
 ```
@@ -56,7 +56,8 @@ the IDE runs.
   window" behaviour.
 
 ### debug
-- **GdbMiParser**: a zero-copy parser for GDB/MI result and async records.
+- **GdbMiParser**: a single-pass recursive-descent parser for GDB/MI result,
+  async and stream records.
 - **Debugger**: drives `gdb --interpreter=mi2`. It has a state machine
   (NotStarted → Running ⇄ Stopped → Exited), and turns `*stopped` records into
   location, locals and stack updates. Locals are compared with the previous
@@ -84,18 +85,7 @@ the IDE runs.
   search and the solution name badge.
 - **CommandSearch**: the `Ctrl+Q` popup with fuzzy matching over every action.
 
-## Performance notes
+## Performance
 
-- Release builds use `-O3`, LTO, and `QT_USE_QSTRINGBUILDER`. `QT_NO_FOREACH`
-  prevents accidental container copies.
-- Nothing slow runs on the UI thread. Builds, live analysis, GDB and the
-  terminal are separate processes read asynchronously. Find in Files and the
-  Task List scan use `QtConcurrent`.
-- The lexer works on `QStringView`, and highlighting is incremental per block.
-  Editing one line re-highlights only that line, unless the block state changes.
-- Live analysis is debounced, and a superseded run is killed rather than
-  awaited.
-- Icons are rendered once per colour and size. Theme switches regenerate the
-  style sheet once and restyle in place.
-- Startup reads only the settings and the recent list before showing the
-  start window.
+See [PERFORMANCE.md](PERFORMANCE.md) for measured numbers and where they come
+from.

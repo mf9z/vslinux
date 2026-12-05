@@ -116,7 +116,7 @@ void TerminalPane::startShell()
     p->setWorkingDirectory(m_cwd);
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert(QStringLiteral("TERM"), QStringLiteral("dumb"));
-    env.insert(QStringLiteral("NOVASTUDIO"), QStringLiteral("1"));
+    env.insert(QStringLiteral("VSLINUX"), QStringLiteral("1"));
     p->setProcessEnvironment(env);
     // Own process group so Interrupt reaches foreground children.
     p->setChildProcessModifier([] { ::setpgid(0, 0); });
@@ -145,7 +145,7 @@ void TerminalPane::startShell()
     connect(p, &QProcess::finished, this, [this] { appendOutput(tr("\n[shell exited]\n")); });
     p->start(QStringLiteral("bash"), {QStringLiteral("--noprofile"), QStringLiteral("--norc")});
     p->write("PS1=''; exec 2>&1\n");
-    appendOutput(tr("NovaStudio Developer Shell. Type commands below; gcc, gdb and make are on PATH.\n"));
+    appendOutput(tr("Visual Studio Linux Developer Shell. Type commands below; gcc, gdb and make are on PATH.\n"));
 }
 
 void TerminalPane::setWorkingDirectory(const QString &dir)

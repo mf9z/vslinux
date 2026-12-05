@@ -60,9 +60,9 @@ QToolButton::menu-button { border: none; width: 12px; }
 /* ---------- Tool windows ---------- */
 QDockWidget { color: @panelText@; }
 QDockWidget > QWidget { background: @panel@; }
-#ToolWindowHeader { background: @panelHeader@; }
+#ToolWindowHeader { background: @panelHeader@; border-top: 2px solid @panelHeader@; }
 #ToolWindowHeader QLabel { color: @panelHeaderText@; }
-#ToolWindowHeader[active="true"] { background: @panelHeaderActive@; }
+#ToolWindowHeader[active="true"] { border-top: 2px solid @panelHeaderActive@; }
 #ToolWindowHeader[active="true"] QLabel { color: @panelHeaderActiveText@; }
 #ToolWindowHeader QToolButton { border: none; padding: 1px; }
 #PaneToolbar { background: @panel@; border-bottom: 1px solid @border@; }

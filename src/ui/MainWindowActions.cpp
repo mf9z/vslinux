@@ -31,6 +31,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QRegularExpression>
+#include <QTextBlock>
+#include <QTextDocument>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QCryptographicHash>
@@ -112,7 +115,7 @@ bool MainWindow::openPath(const QString &path)
 {
     const QFileInfo fi(path);
     if (!fi.exists()) {
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), tr("'%1' could not be found.").arg(path));
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), tr("'%1' could not be found.").arg(path));
         Settings::instance().removeRecent(QStringLiteral("solutions"), path);
         Settings::instance().removeRecent(QStringLiteral("files"), path);
         return false;
@@ -135,7 +138,7 @@ bool MainWindow::openSolutionFile(const QString &path)
         // Opening a bare project wraps it in an in-memory solution next to it.
         auto p = std::make_unique<Project>();
         if (!p->load(path, &err)) {
-            QMessageBox::critical(this, QStringLiteral("NovaStudio"), tr("The project could not be loaded.\n\n%1").arg(err));
+            QMessageBox::critical(this, QStringLiteral("Visual Studio Linux"), tr("The project could not be loaded.\n\n%1").arg(err));
             return false;
         }
         s->name = p->name;
@@ -143,7 +146,7 @@ bool MainWindow::openSolutionFile(const QString &path)
         s->startupProject = p->name;
         s->addProject(std::move(p));
     } else if (!s->load(path, &err)) {
-        QMessageBox::critical(this, QStringLiteral("NovaStudio"), tr("The solution could not be loaded.\n\n%1").arg(err));
+        QMessageBox::critical(this, QStringLiteral("Visual Studio Linux"), tr("The solution could not be loaded.\n\n%1").arg(err));
         return false;
     } else if (!err.isEmpty()) {
         m_output->append(QStringLiteral("General"), err);
@@ -160,7 +163,7 @@ bool MainWindow::openFolder(const QString &dir)
         return false;
     auto s = std::make_unique<Solution>();
     if (!s->openFolder(dir)) {
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), tr("Could not open folder '%1'.").arg(dir));
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), tr("Could not open folder '%1'.").arg(dir));
         return false;
     }
     adoptSolution(std::move(s));
@@ -180,7 +183,7 @@ EditorView *MainWindow::openFile(const QString &path, int line, int column)
 bool MainWindow::closeSolution()
 {
     if (m_debugger->isActive()) {
-        if (QMessageBox::question(this, QStringLiteral("NovaStudio"), tr("Do you want to stop debugging?")) != QMessageBox::Yes)
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"), tr("Do you want to stop debugging?")) != QMessageBox::Yes)
             return false;
         m_debugger->stop();
     }
@@ -240,9 +243,9 @@ void MainWindow::updateTitle()
     const QString doc = m_docs->currentView() ? m_docs->currentView()->displayName() : QString();
     QString title = name.isEmpty() ? (doc.isEmpty() ? QString() : doc + QStringLiteral(" - ")) : name + QStringLiteral(" - ");
     if (m_debugger->isActive())
-        title += m_debugger->state() == Debugger::State::Paused ? tr("NovaStudio (Debugging)") : tr("NovaStudio (Running)");
+        title += m_debugger->state() == Debugger::State::Paused ? tr("Visual Studio Linux (Debugging)") : tr("Visual Studio Linux (Running)");
     else
-        title += QStringLiteral("NovaStudio");
+        title += QStringLiteral("Visual Studio Linux");
     setWindowTitle(title);
     m_titleBar->setSolutionName(name);
 }
@@ -324,7 +327,7 @@ void MainWindow::saveLayout()
 void MainWindow::closeEvent(QCloseEvent *e)
 {
     if (m_debugger->isActive()) {
-        if (QMessageBox::question(this, QStringLiteral("NovaStudio"), tr("Do you want to stop debugging?")) != QMessageBox::Yes) {
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"), tr("Do you want to stop debugging?")) != QMessageBox::Yes) {
             e->ignore();
             return;
         }
@@ -403,13 +406,13 @@ void MainWindow::addNewProjectToSolution()
     auto p = std::make_unique<Project>();
     QString err;
     if (!p->load(dlg.createdPath(), &err)) {
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), err);
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), err);
         return;
     }
     const QString first = p->sourceFiles().value(0);
     m_solution->addProject(std::move(p));
     if (!m_solution->save(&err))
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), err);
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), err);
     m_solution->notifyChanged();
     if (!first.isEmpty())
         openFile(first);
@@ -420,17 +423,17 @@ void MainWindow::addExistingProjectToSolution()
     if (!m_solution || m_solution->folderMode)
         return;
     const QString path = QFileDialog::getOpenFileName(this, tr("Add Existing Project"), m_solution->directory(),
-                                                      tr("NovaStudio Projects (*.nproj)"));
+                                                      tr("Visual Studio Linux Projects (*.nproj)"));
     if (path.isEmpty())
         return;
     auto p = std::make_unique<Project>();
     QString err;
     if (!p->load(path, &err)) {
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), err);
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), err);
         return;
     }
     if (m_solution->project(p->name)) {
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), tr("A project named '%1' is already in the solution.").arg(p->name));
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), tr("A project named '%1' is already in the solution.").arg(p->name));
         return;
     }
     m_solution->addProject(std::move(p));
@@ -441,7 +444,7 @@ void MainWindow::addExistingProjectToSolution()
 void MainWindow::addNewItem(Project *p, const QString &dir)
 {
     if (!p) {
-        QMessageBox::information(this, QStringLiteral("NovaStudio"), tr("Open or create a project first."));
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"), tr("Open or create a project first."));
         return;
     }
     AddNewItemDialog dlg(p->name, dir.isEmpty() ? p->directory() : dir, this);
@@ -454,7 +457,7 @@ void MainWindow::addNewItem(Project *p, const QString &dir)
                 p->files.append({p->relativePath(f), Project::filterForFile(f)});
         QString err;
         if (!p->save(&err))
-            QMessageBox::warning(this, QStringLiteral("NovaStudio"), err);
+            QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), err);
     }
     m_solution->notifyChanged();
     // Open the header last for a class so the .cpp... VS opens both; keep the
@@ -476,18 +479,18 @@ void MainWindow::addExistingItem(Project *p)
             p->files.append({p->relativePath(f), Project::filterForFile(f)});
     QString err;
     if (!p->save(&err))
-        QMessageBox::warning(this, QStringLiteral("NovaStudio"), err);
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), err);
     m_solution->notifyChanged();
 }
 
 void MainWindow::showProjectProperties(Project *p)
 {
     if (!p) {
-        QMessageBox::information(this, QStringLiteral("NovaStudio"), tr("Select a project in Solution Explorer first."));
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"), tr("Select a project in Solution Explorer first."));
         return;
     }
     if (m_solution && m_solution->folderMode) {
-        QMessageBox::information(this, QStringLiteral("NovaStudio"),
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
                                  tr("Folder views have no project file. Create a project to configure build settings."));
         return;
     }
@@ -520,7 +523,7 @@ void MainWindow::onExplorerAction(const QString &action, const QString &project,
         m_solution->save();
         m_solution->notifyChanged();
     } else if (action == u"removeProject" && p && m_solution) {
-        if (QMessageBox::question(this, QStringLiteral("NovaStudio"),
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"),
                                   tr("'%1' will be removed from the solution. The project files stay on disk.").arg(p->name),
                                   QMessageBox::Ok | QMessageBox::Cancel)
             != QMessageBox::Ok)
@@ -587,7 +590,8 @@ QStringList MainWindow::flagsFor(const QString &file) const
     return out;
 }
 
-void MainWindow::runBuild(BuildManager::Action action, const QVector<Project *> &projects, std::function<void(bool)> then)
+void MainWindow::runBuild(BuildManager::Action action, const QVector<Project *> &projects, std::function<void(bool)> then,
+                          std::shared_ptr<Project> loose)
 {
     if (m_build->isBusy() || m_debugger->isActive())
         return;
@@ -598,13 +602,16 @@ void MainWindow::runBuild(BuildManager::Action action, const QVector<Project *> 
     req.configuration = m_config;
     req.platform = m_platform;
     req.action = action;
-    if (m_solution && !m_solution->projects().empty()) {
+    if (loose) {
+        m_looseProject = loose;
+        req.looseProject = loose;
+    } else if (m_solution && !m_solution->projects().empty()) {
         req.solution = m_solution.get();
         req.projects = projects;
     } else {
         const QString file = currentFile();
         if (file.isEmpty() || !Project::isCompilable(file)) {
-            QMessageBox::information(this, QStringLiteral("NovaStudio"),
+            QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
                                      tr("There is nothing to build. Open a solution, or a C/C++ source file."));
             return;
         }
@@ -746,7 +753,7 @@ void MainWindow::startDebugging()
              [this, breakAtMain](bool ok) {
                  if (!ok) {
                      const auto r = QMessageBox::question(
-                         this, QStringLiteral("NovaStudio"),
+                         this, QStringLiteral("Visual Studio Linux"),
                          tr("There were build errors. Would you like to continue and run the last successful build?"));
                      if (r != QMessageBox::Yes) {
                          showDock(m_docks.value(QStringLiteral("errors")));
@@ -755,7 +762,7 @@ void MainWindow::startDebugging()
                  }
                  QString program, args, wd, why;
                  if (!launchTarget(&program, &args, &wd, &why)) {
-                     QMessageBox::critical(this, QStringLiteral("NovaStudio"), why);
+                     QMessageBox::critical(this, QStringLiteral("Visual Studio Linux"), why);
                      return;
                  }
                  m_debugProgram = program;
@@ -772,18 +779,71 @@ void MainWindow::startWithoutDebugging()
     runBuild(BuildManager::Action::Build, {}, [this](bool ok) {
         if (!ok) {
             const auto r = QMessageBox::question(
-                this, QStringLiteral("NovaStudio"),
+                this, QStringLiteral("Visual Studio Linux"),
                 tr("There were build errors. Would you like to continue and run the last successful build?"));
             if (r != QMessageBox::Yes)
                 return;
         }
         QString program, args, wd, why;
         if (!launchTarget(&program, &args, &wd, &why)) {
-            QMessageBox::critical(this, QStringLiteral("NovaStudio"), why);
+            QMessageBox::critical(this, QStringLiteral("Visual Studio Linux"), why);
             return;
         }
         m_runner->run(program, args, wd);
     });
+}
+
+void MainWindow::quickRun(bool debug)
+{
+    if (m_debugger->isActive() || m_build->isBusy())
+        return;
+    EditorView *v = m_docs->currentView();
+    if (!v) {
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
+                                 tr("Quick Run compiles and runs the C or C++ file you are editing.\n\n"
+                                    "Open or create a source file first (File > Open > File...)."));
+        return;
+    }
+    if (v->isUntitled() && !m_docs->saveViewAs(v))
+        return;
+    const QString file = v->filePath();
+    if (!Project::isCompilable(file)) {
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
+                                 tr("Quick Run works on C and C++ source files (.c, .cpp, .cc, .cxx).\n\n'%1' is not one.")
+                                     .arg(QFileInfo(file).fileName()));
+        return;
+    }
+    if (!m_docs->saveView(v))
+        return;
+    // Same incremental engine as a project build, on a throw-away one-file
+    // project; objects go to the cache, the executable next to the source.
+    auto project = BuildManager::makeLooseProject(file);
+    runBuild(
+        BuildManager::Action::Build, {},
+        [this, project, file, debug](bool ok) {
+            if (!ok) {
+                setStatus(tr("Quick Run: build failed"));
+                showDock(m_docks.value(QStringLiteral("errors")));
+                return;
+            }
+            const QString program = project->targetPath(project->directory(), m_config, m_platform);
+            if (!QFileInfo::exists(program)) {
+                QMessageBox::critical(this, QStringLiteral("Visual Studio Linux"),
+                                      tr("Unable to start program '%1'.\n\nThe file was not produced by the build.").arg(program));
+                return;
+            }
+            const QString wd = QFileInfo(file).absolutePath();
+            if (debug) {
+                m_debugProgram = program;
+                m_output->clear(QStringLiteral("Debug"));
+                m_output->show(QStringLiteral("Debug"));
+                m_debugger->start(program, {}, wd, false);
+            } else {
+                setStatus(tr("Quick Run: %1").arg(QFileInfo(program).fileName()), 4000);
+                m_runner->run(program, {}, wd);
+            }
+        },
+        project);
 }
 
 void MainWindow::debugToLine(const QString &file, int line)
@@ -841,6 +901,8 @@ void MainWindow::onDebuggerState(Debugger::State s)
             m_debugView->editor()->setDebugLine(0);
         m_debugView.clear();
         m_locals->setVariables({});
+        m_autos->setVariables({});
+        m_autos->setAutoNames({});
         m_callStack->setFrames({}, 0, {});
         break;
     }
@@ -860,6 +922,20 @@ void MainWindow::onDebugLocation(const QString &file, int line)
         return;
     v->editor()->setDebugLine(line);
     m_debugView = v;
+    // Autos: identifiers on the current and the previous line.
+    {
+        static const QRegularExpression ident(QStringLiteral("\\b[A-Za-z_]\\w*\\b"));
+        QSet<QString> names;
+        const QTextDocument *doc = v->editor()->document();
+        for (int n : {line - 2, line - 1}) {
+            const QTextBlock b = doc->findBlockByNumber(n);
+            if (!b.isValid())
+                continue;
+            for (auto it = ident.globalMatch(b.text()); it.hasNext();)
+                names.insert(it.next().captured());
+        }
+        m_autos->setAutoNames(names);
+    }
     v->editor()->setFocus();
     raise();
     activateWindow();
@@ -881,24 +957,25 @@ void MainWindow::switchLayout(bool debugMode)
     // Watch bottom-left, Call Stack / Breakpoints / Output bottom-right.
     auto d = [this](const char *id) { return m_docks.value(QString::fromLatin1(id)); };
     if (debugMode) {
-        for (const char *id : {"locals", "watch", "callstack", "breakpoints", "output", "errors"}) {
+        for (const char *id : {"autos", "locals", "watch", "callstack", "breakpoints", "output", "errors"}) {
             d(id)->setFloating(false);
             removeDockWidget(d(id));
         }
-        addDockWidget(Qt::BottomDockWidgetArea, d("locals"));
-        splitDockWidget(d("locals"), d("callstack"), Qt::Horizontal);
+        addDockWidget(Qt::BottomDockWidgetArea, d("autos"));
+        splitDockWidget(d("autos"), d("callstack"), Qt::Horizontal);
+        tabifyDockWidget(d("autos"), d("locals"));
         tabifyDockWidget(d("locals"), d("watch"));
         for (const char *id : {"breakpoints", "errors", "output"})
             tabifyDockWidget(d("callstack"), d(id));
-        for (const char *id : {"locals", "watch", "callstack", "breakpoints", "output", "errors"})
+        for (const char *id : {"autos", "locals", "watch", "callstack", "breakpoints", "output", "errors"})
             d(id)->show();
         for (const char *id : {"tasks", "find", "terminal"})
             d(id)->hide();
-        d("locals")->raise();
+        d("autos")->raise();
         d("callstack")->raise();
-        resizeDocks({d("locals"), d("callstack")}, {width() / 2, width() / 2}, Qt::Horizontal);
+        resizeDocks({d("autos"), d("callstack")}, {width() / 2, width() / 2}, Qt::Horizontal);
     } else {
-        for (const char *id : {"locals", "watch", "callstack", "breakpoints"})
+        for (const char *id : {"autos", "locals", "watch", "callstack", "breakpoints"})
             d(id)->hide();
     }
     m_debugBar->setVisible(debugMode);
@@ -992,6 +1069,11 @@ void MainWindow::onViewOpened(EditorView *v)
     });
     connect(ed, &CodeEditor::contextMenuAboutToShow, this, [this, ed](QMenu *menu) {
         const bool paused = m_debugger->state() == Debugger::State::Paused;
+        if (!m_debugger->isActive() && Project::isCompilable(ed->filePath())) {
+            menu->addAction(a(QStringLiteral("debug.quickRun")));
+            menu->addAction(a(QStringLiteral("debug.quickDebug")));
+            menu->addSeparator();
+        }
         QAction *undo = menu->addAction(IconProvider::icon(QStringLiteral("undo")), tr("Undo"), ed, &CodeEditor::undo);
         undo->setEnabled(ed->document()->isUndoAvailable());
         menu->addSeparator();

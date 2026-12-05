@@ -18,7 +18,7 @@ A clear description of the bug.
 Paste the Output window (Build or Debug pane) if relevant.
 
 **Environment**
-- NovaStudio version (Help > About):
+- Visual Studio Linux version (Help > About):
 - Distribution:
 - `g++ --version`:
 - `gdb --version`:

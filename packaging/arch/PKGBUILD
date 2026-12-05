@@ -1,10 +1,10 @@
-# Maintainer: NovaStudio contributors
-pkgname=novastudio
+# Maintainer: Visual Studio Linux contributors
+pkgname=vslinux
 pkgver=17.0.0
 pkgrel=1
 pkgdesc="A Visual Studio 2022 style C/C++ IDE for Linux, powered by GCC and GDB"
 arch=('x86_64' 'aarch64')
-url="https://github.com/novastudio/novastudio"
+url="https://github.com/vslinux/vslinux"
 license=('MIT')
 depends=('qt6-base' 'qt6-svg' 'gcc' 'gdb')
 makedepends=('cmake' 'ninja')
@@ -15,7 +15,7 @@ build() {
     cmake -S "$pkgname-$pkgver" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DNOVA_BUILD_TESTS=OFF
+        -DVSL_BUILD_TESTS=OFF
     cmake --build build
 }
 

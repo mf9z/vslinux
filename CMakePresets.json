@@ -19,7 +19,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "g++",
-        "NOVA_ENABLE_LTO": "OFF"
+        "VSL_ENABLE_LTO": "OFF"
       }
     }
   ],

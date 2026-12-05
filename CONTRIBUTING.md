@@ -1,4 +1,4 @@
-# Contributing to NovaStudio
+# Contributing to Visual Studio Linux
 
 Thanks for helping! A few guidelines keep the project easy to work on.
 
@@ -42,5 +42,7 @@ generated in the build directory for clangd and other tools.
 
 ## Trademarks
 
-NovaStudio imitates the *workflow* of Visual Studio 2022, not its branding. Do
-not add Microsoft logos, product icons or other trademarked artwork.
+Visual Studio Linux imitates the look and workflow of Visual Studio 2022, but all of
+its artwork is original. Do not add Microsoft logos, product icons or other
+Microsoft artwork. "Visual Studio" is a trademark of Microsoft Corporation;
+the project is not affiliated with or endorsed by Microsoft.

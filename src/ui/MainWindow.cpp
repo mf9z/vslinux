@@ -82,8 +82,8 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     setObjectName(QStringLiteral("MainWindow"));
-    setWindowIcon(QIcon(QStringLiteral(":/icons/app/novastudio.svg")));
-    setWindowTitle(QStringLiteral("NovaStudio"));
+    setWindowIcon(QIcon(QStringLiteral(":/icons/app/vslinux.svg")));
+    setWindowTitle(QStringLiteral("Visual Studio Linux"));
     setDockNestingEnabled(true);
     setDockOptions(QMainWindow::AllowTabbedDocks | QMainWindow::AllowNestedDocks | QMainWindow::AnimatedDocks
                    | QMainWindow::GroupedDragging);
@@ -191,6 +191,7 @@ MainWindow::MainWindow(QWidget *parent)
         m_callStack->setFrames(f, cur, QFileInfo(m_debugProgram).fileName());
     });
     connect(m_debugger, &Debugger::localsUpdated, m_locals, &LocalsPane::setVariables);
+    connect(m_debugger, &Debugger::localsUpdated, m_autos, &LocalsPane::setVariables);
     connect(m_debugger, &Debugger::refreshWatches, m_watch, &WatchPane::refresh);
     connect(m_callStack, &CallStackPane::frameActivated, m_debugger, &Debugger::selectFrame);
     connect(m_debugger, &Debugger::exceptionRaised, this, [this](const QString &title, const QString &details) {
@@ -272,7 +273,7 @@ void MainWindow::createActions()
         [this] {
             const QString p = QFileDialog::getOpenFileName(this, tr("Open Project/Solution"),
                                                            Settings::str(QStringLiteral("env/projectsLocation")),
-                                                           tr("NovaStudio Solutions (*.nsln *.nproj);;All Files (*)"));
+                                                           tr("Visual Studio Linux Solutions (*.nsln *.nproj);;All Files (*)"));
             if (!p.isEmpty())
                 openPath(p);
         });
@@ -523,6 +524,12 @@ void MainWindow::createActions()
         [this] { startDebugging(); });
     act(QStringLiteral("debug.startNoDebug"), tr("Start &Without Debugging"), QStringLiteral("start-nodebug"),
         QKeySequence(tr("Ctrl+F5")), [this] { startWithoutDebugging(); });
+    act(QStringLiteral("debug.quickRun"), tr("&Quick Run Current File"), QStringLiteral("quick-run"),
+        QKeySequence(tr("Ctrl+Alt+N")), [this] { quickRun(false); });
+    a(QStringLiteral("debug.quickRun"))->setIconText(tr("Quick Run"));
+    a(QStringLiteral("debug.quickRun"))->setToolTip(tr("Quick Run (Ctrl+Alt+N): compile and run the current file on its own"));
+    act(QStringLiteral("debug.quickDebug"), tr("Quick &Debug Current File"), QStringLiteral("start"), {},
+        [this] { quickRun(true); });
     act(QStringLiteral("debug.stop"), tr("Stop D&ebugging"), QStringLiteral("stop"), QKeySequence(tr("Shift+F5")),
         [this] { stopDebugging(); });
     act(QStringLiteral("debug.restart"), tr("&Restart"), QStringLiteral("restart"), QKeySequence(tr("Ctrl+Shift+F5")),
@@ -569,7 +576,7 @@ void MainWindow::createActions()
     act(QStringLiteral("debug.deleteAllBreakpoints"), tr("&Delete All Breakpoints"), {}, QKeySequence(tr("Ctrl+Shift+F9")), [this] {
         if (BreakpointStore::instance().all().isEmpty())
             return;
-        if (QMessageBox::question(this, QStringLiteral("NovaStudio"), tr("Do you want to delete all breakpoints?"))
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"), tr("Do you want to delete all breakpoints?"))
             == QMessageBox::Yes)
             BreakpointStore::instance().clear();
     });
@@ -582,6 +589,8 @@ void MainWindow::createActions()
     });
     dockAction(QStringLiteral("debug.windows.breakpoints"), QStringLiteral("breakpoints"), tr("&Breakpoints"),
                QStringLiteral("breakpoints-window"), QKeySequence(tr("Ctrl+Alt+B")));
+    dockAction(QStringLiteral("debug.windows.autos"), QStringLiteral("autos"), tr("&Autos"), QStringLiteral("locals"),
+               QKeySequence(tr("Ctrl+Alt+V, A")));
     dockAction(QStringLiteral("debug.windows.locals"), QStringLiteral("locals"), tr("&Locals"), QStringLiteral("locals"),
                QKeySequence(tr("Ctrl+Alt+V, L")));
     dockAction(QStringLiteral("debug.windows.watch"), QStringLiteral("watch"), tr("&Watch 1"), QStringLiteral("watch"),
@@ -613,7 +622,7 @@ void MainWindow::createActions()
     act(QStringLiteral("window.closeAll"), tr("C&lose All Tabs"), {}, QKeySequence(tr("Ctrl+Shift+W")),
         [this] { m_docs->closeAll(); });
     act(QStringLiteral("window.resetLayout"), tr("&Reset Window Layout"), QStringLiteral("layout"), {}, [this] {
-        if (QMessageBox::question(this, QStringLiteral("NovaStudio"),
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"),
                                   tr("Are you sure you want to restore the default window layout?"))
             == QMessageBox::Yes)
             applyDefaultLayout();
@@ -633,7 +642,7 @@ void MainWindow::createActions()
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://en.cppreference.com/")));
     });
     act(QStringLiteral("help.shortcuts"), tr("&Keyboard Shortcuts"), QStringLiteral("keyword"), {}, [this] { showShortcuts(); });
-    act(QStringLiteral("help.about"), tr("&About NovaStudio"), QStringLiteral("info"), {}, [this] {
+    act(QStringLiteral("help.about"), tr("&About Visual Studio Linux"), QStringLiteral("info"), {}, [this] {
         AboutDialog(this).exec();
     });
 
@@ -642,6 +651,7 @@ void MainWindow::createActions()
         m_debugOnly << a(QString::fromLatin1(id));
     for (const char *id : {"build.solution", "build.rebuildSolution", "build.cleanSolution", "build.project",
                            "build.rebuildProject", "build.cleanProject", "build.compile", "debug.startNoDebug",
+                           "debug.quickRun", "debug.quickDebug",
                            "analyze.run"})
         m_notDebugging << a(QString::fromLatin1(id));
     for (const char *id : {"file.save", "file.saveAs", "file.close", "edit.find", "edit.replace", "edit.goToLine",
@@ -715,9 +725,9 @@ void MainWindow::createMenus()
 
     QMenu *debug = mb->addMenu(tr("&Debug"));
     QMenu *dw = debug->addMenu(tr("&Windows"));
-    add(dw, {"debug.windows.breakpoints", "debug.windows.output", "", "debug.windows.watch", "debug.windows.locals",
+    add(dw, {"debug.windows.breakpoints", "debug.windows.output", "", "debug.windows.watch", "debug.windows.autos", "debug.windows.locals",
              "debug.windows.callStack"});
-    add(debug, {"", "debug.start", "debug.startNoDebug", "debug.stop", "debug.restart", "debug.pause", "", "debug.stepInto",
+    add(debug, {"", "debug.start", "debug.startNoDebug", "debug.quickRun", "debug.quickDebug", "debug.stop", "debug.restart", "debug.pause", "", "debug.stepInto",
                 "debug.stepOver", "debug.stepOut", "debug.runToCursor", "debug.showNext", "", "debug.addWatch", "",
                 "debug.toggleBreakpoint", "debug.deleteAllBreakpoints", "", "debug.options"});
 
@@ -794,11 +804,18 @@ void MainWindow::createToolbars()
     auto *startMenu = new QMenu(m_startButton);
     startMenu->addAction(a(QStringLiteral("debug.start")));
     startMenu->addAction(a(QStringLiteral("debug.startNoDebug")));
+    startMenu->addAction(a(QStringLiteral("debug.quickRun")));
+    startMenu->addAction(a(QStringLiteral("debug.quickDebug")));
     startMenu->addSeparator();
     startMenu->addAction(a(QStringLiteral("project.properties")));
     m_startButton->setMenu(startMenu);
     m_standardBar->addWidget(m_startButton);
     m_standardBar->addAction(a(QStringLiteral("debug.startNoDebug")));
+    auto *quickRunButton = new QToolButton(m_standardBar);
+    quickRunButton->setObjectName(QStringLiteral("QuickRunButton"));
+    quickRunButton->setDefaultAction(a(QStringLiteral("debug.quickRun")));
+    quickRunButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_standardBar->addWidget(quickRunButton);
     m_standardBar->addSeparator();
     m_standardBar->addAction(a(QStringLiteral("build.solution")));
     m_standardBar->addAction(a(QStringLiteral("edit.comment")));
@@ -854,6 +871,7 @@ void MainWindow::createDocks()
     m_find = new FindResults;
     m_terminal = new TerminalPane;
     m_locals = new LocalsPane;
+    m_autos = new LocalsPane(true);
     m_watch = new WatchPane(m_debugger);
     m_callStack = new CallStackPane;
     m_breakpoints = new BreakpointsPane;
@@ -865,6 +883,7 @@ void MainWindow::createDocks()
     makeDock(QStringLiteral("tasks"), tr("Task List"), m_tasks, Qt::BottomDockWidgetArea);
     makeDock(QStringLiteral("find"), tr("Find Results"), m_find, Qt::BottomDockWidgetArea);
     makeDock(QStringLiteral("terminal"), tr("Terminal"), m_terminal, Qt::BottomDockWidgetArea);
+    makeDock(QStringLiteral("autos"), tr("Autos"), m_autos, Qt::BottomDockWidgetArea);
     makeDock(QStringLiteral("locals"), tr("Locals"), m_locals, Qt::BottomDockWidgetArea);
     makeDock(QStringLiteral("watch"), tr("Watch 1"), m_watch, Qt::BottomDockWidgetArea);
     makeDock(QStringLiteral("callstack"), tr("Call Stack"), m_callStack, Qt::BottomDockWidgetArea);
@@ -898,14 +917,15 @@ void MainWindow::applyDefaultLayout()
     addDockWidget(Qt::BottomDockWidgetArea, d("errors"));
     for (const char *id : {"output", "tasks", "find", "terminal"})
         tabifyDockWidget(d("errors"), d(id));
-    addDockWidget(Qt::BottomDockWidgetArea, d("locals"));
+    addDockWidget(Qt::BottomDockWidgetArea, d("autos"));
+    tabifyDockWidget(d("autos"), d("locals"));
     tabifyDockWidget(d("locals"), d("watch"));
     addDockWidget(Qt::BottomDockWidgetArea, d("callstack"));
     tabifyDockWidget(d("callstack"), d("breakpoints"));
-    splitDockWidget(d("locals"), d("callstack"), Qt::Horizontal);
+    splitDockWidget(d("autos"), d("callstack"), Qt::Horizontal);
     for (QDockWidget *dock : std::as_const(m_docks))
         dock->show();
-    for (const char *id : {"locals", "watch", "callstack", "breakpoints", "tasks", "find", "terminal"})
+    for (const char *id : {"autos", "locals", "watch", "callstack", "breakpoints", "tasks", "find", "terminal"})
         d(id)->hide();
     d("output")->raise();
     resizeDocks({d("explorer")}, {340}, Qt::Horizontal);

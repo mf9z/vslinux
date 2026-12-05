@@ -9,6 +9,14 @@ All notable changes to this project are documented here. The format follows
 First public release.
 
 ### Added
+- Quick Run (`Ctrl+Alt+N`) and Quick Debug: compile and run the current file on
+  its own, with no project needed.
+- Autos window; search (`Ctrl+E`) and Search Depth in Autos, Locals and Watch;
+  Call Stack collapses frames without source into `[External Code]`.
+- VS 2022 tool-window headers (dotted grip, accent line on the active window),
+  column grid lines in debugger windows, and structure guides from column 0.
+- Performance benchmarks (`tests/tst_perf`, `scripts/benchmark.py`,
+  `docs/PERFORMANCE.md`).
 - VS 2022–style shell: custom title bar with integrated menus, feature search
   (`Ctrl+Q`), Standard and Debug toolbars, dockable tool windows with separate
   design and debug layouts, and a coloured status bar (no solution / solution /

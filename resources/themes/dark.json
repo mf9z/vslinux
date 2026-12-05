@@ -72,7 +72,7 @@
     "editor.wordHighlight": "#343A40",
     "editor.whitespace": "#404040",
     "editor.foldMarker": "#A5A5A5",
-    "editor.indentGuide": "#404040",
+    "editor.indentGuide": "#5A5A5A",
     "editor.breakpoint": "#E51400",
     "editor.breakpointLine": "#6F1313",
     "editor.debugLine": "#4B4B18",

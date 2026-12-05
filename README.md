@@ -1,28 +1,41 @@
 <div align="center">
 
-<img src="resources/icons/app/novastudio.svg" width="96" alt="NovaStudio logo">
+<img src="resources/icons/app/vslinux.svg" width="96" alt="Visual Studio Linux logo">
 
-# NovaStudio
+# Visual Studio Linux
 
 **A Visual Studio 2022–style C/C++ IDE for Linux, powered by GCC and GDB.**
 
-[![CI](https://github.com/novastudio/novastudio/actions/workflows/ci.yml/badge.svg)](https://github.com/novastudio/novastudio/actions/workflows/ci.yml)
+[![CI](https://github.com/vslinux/vslinux/actions/workflows/ci.yml/badge.svg)](https://github.com/vslinux/vslinux/actions/workflows/ci.yml)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
 ![Qt 6](https://img.shields.io/badge/Qt-6-41cd52)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-<img src="docs/images/main-dark.png" alt="NovaStudio main window (Dark theme)">
+<img src="docs/images/main-dark.png" alt="Visual Studio Linux main window (Dark theme)">
 
 </div>
 
-NovaStudio recreates the Visual Studio 2022 workflow on Linux: solutions and
+Visual Studio Linux recreates the Visual Studio 2022 workflow on Linux: solutions and
 projects, Solution Explorer, a Debug/Release × x64/x86 toolbar, **F5** to build
 and debug, the Error List, Locals, Watch and Call Stack windows, and the same
 keyboard shortcuts. GCC compiles, GDB debugs, and everything is a
 native Qt 6 application with no Electron or web runtime.
 
-> NovaStudio is an independent open-source project. It is not affiliated with
-> or endorsed by Microsoft. All icons and artwork are original.
+> Visual Studio Linux is an independent open-source project. It is not affiliated with
+> or endorsed by Microsoft. "Visual Studio" is a trademark of Microsoft Corporation.
+> All icons and artwork in this repository are original.
+
+## Quick Run
+
+Got a single `main.cpp` and just want to see it run? Open it (**File > Open >
+File**, or `vslinux main.cpp`) and press **▶ Quick Run** on the toolbar
+(`Ctrl+Alt+N`). It compiles that one file with g++ (gcc for `.c`) and runs it,
+whether or not a solution is open. Compiler errors go to the Error List, and
+the program runs in a terminal, or in the Output window if no terminal emulator
+is installed. **Quick Debug Current File** (Debug menu, or right-click in the
+editor) does the same under the debugger.
+
+![Quick Run](docs/images/quick-run.png)
 
 ## Features
 
@@ -33,8 +46,9 @@ native Qt 6 application with no Electron or web runtime.
 | **Editor** | Fast C/C++ highlighting, line numbers, change-tracking margin, outlining (code folding), structure guides, bracket matching, reference highlighting, auto-pairs, smart indent, multi-key chords (`Ctrl+K, Ctrl+C`), zoom, bookmarks, a navigation bar (project / scope / member), find & replace with regex, and code completion. |
 | **Live squiggles** | The buffer runs through `g++ -fsyntax-only` in the background, with the owning project's flags. Errors and warnings appear as squiggles and in the Error List as you type. |
 | **Build system** | An incremental, parallel GCC build: one compiler per translation unit, header dependency tracking via `-MMD`, a flags fingerprint that triggers a rebuild when options change, VS-style `1>` output, and a summary line. Debug/Release, x64/x86 (`-m32`), sanitizers, warning levels, `-Werror`, static/shared libraries. |
-| **Debugger** | GDB/MI backend: breakpoints (with enable/disable), Step Over/Into/Out, Run To Cursor, Break All, Restart, data tips on hover, Locals (changed values in red), Watch, Call Stack, an "Exception Unhandled" dialog for signals, and the program running in an external terminal. |
-| **Tool windows** | Solution Explorer, Properties, Output, Error List, Task List (`TODO`/`FIXME`/`HACK`), Find Results, integrated Terminal, Locals, Watch, Call Stack, Breakpoints. Dockable and tabbed, with separate design-time and debug layouts. |
+| **Quick Run** | One click (or `Ctrl+Alt+N`) compiles and runs the file you are editing, with no project needed. |
+| **Debugger** | GDB/MI backend: breakpoints (with enable/disable), Step Over/Into/Out, Run To Cursor, Break All, Restart, data tips on hover, Autos and Locals (changed values in red), Watch, Call Stack with `[External Code]` collapsing, search (`Ctrl+E`) in every debugger window, an "Exception Unhandled" dialog for signals, and the program running in an external terminal. |
+| **Tool windows** | Solution Explorer, Properties, Output, Error List, Task List (`TODO`/`FIXME`/`HACK`), Find Results, integrated Terminal, Autos, Locals, Watch, Call Stack, Breakpoints. Dockable and tabbed, with separate design-time and debug layouts. |
 | **Search** | `Ctrl+Q` feature search over every command, Find in Files (solution / project / open documents / folder), and Solution Explorer search (`Ctrl+;`). |
 | **Theming** | Dark, Light, Blue, Midnight Purple and High Contrast themes, plus a full **theme editor** (Tools > Themes) with live preview, 94 colour roles, bold/italic for syntax, and import/export. |
 | **Analyze** | *Run Code Analysis* rebuilds with GCC's static analyzer (`-fanalyzer`). |
@@ -48,6 +62,30 @@ native Qt 6 application with no Electron or web runtime.
 | ![Start window](docs/images/start-window.png) | ![New project](docs/images/new-project.png) |
 | **Light theme** | **Blue theme** |
 | ![Light](docs/images/main-light.png) | ![Blue](docs/images/main-blue.png) |
+
+## Performance
+
+Native C++20, `-O3` + LTO, and nothing slow on the UI thread. Measured with
+[`scripts/benchmark.py`](scripts/benchmark.py); details and method in
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md):
+
+Measured on 12th Gen Intel(R) Core(TM) i9-12900K, Linux 7.3.7-2-cachyos, g++ (GCC) 16.2.1 20261122, Release build (-O3, LTO), offscreen platform.
+
+| Metric | Result |
+|---|---|
+| Startup to first frame, main window + demo solution (median of 15) | 100 ms |
+| Startup to first frame, start window (median of 15) | 70 ms |
+| Peak memory (max RSS), demo solution open | 110 MB |
+| Executable size | 2.4 MB |
+| C++ lexer throughput | 490.99 MB/s |
+| C++ lexer, lines | 8.19 M lines/s |
+| Highlight a 20,000-line file | 22.78 ms |
+| Open a 20,000-line file in the editor (incl. first paint) | 56.22 ms |
+| Keystroke in a 20,000-line file (edit + re-highlight + repaint) | 2.51 ms |
+| GCC diagnostic parsing | 1.76 M lines/s |
+| GDB/MI record parsing | 271.26 k records/s |
+| Construct and paint the main window (in-process) | 40.97 ms |
+| Switch theme (restyle + repaint the whole IDE) | 70.52 ms |
 
 ## Building
 
@@ -67,7 +105,8 @@ sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel gdb
 cmake --preset release          # Release, -O3 + LTO, Ninja, g++
 cmake --build --preset release
 ctest --preset release          # unit + integration tests
-./build/release/src/novastudio
+./build/release/src/vslinux                    # start window
+./build/release/src/vslinux path/to/main.cpp   # open a file, then press Quick Run
 ```
 
 Install system-wide (desktop entry and icon included):
@@ -76,8 +115,8 @@ Install system-wide (desktop entry and icon included):
 sudo cmake --install build/release
 ```
 
-See [docs/BUILDING.md](docs/BUILDING.md) for options (`NOVA_NATIVE`,
-`NOVA_ENABLE_LTO`, `NOVA_BUILD_TESTS`) and packaging.
+See [docs/BUILDING.md](docs/BUILDING.md) for options (`VSL_NATIVE`,
+`VSL_ENABLE_LTO`, `VSL_BUILD_TESTS`) and packaging.
 
 ## Keyboard shortcuts
 
@@ -90,6 +129,7 @@ The VS defaults you already know:
 | Stop Debugging | `Shift+F5` | Run To Cursor | `Ctrl+F10` |
 | Restart | `Ctrl+Shift+F5` | Build Solution | `Ctrl+Shift+B` |
 | Compile file | `Ctrl+F7` | Feature search | `Ctrl+Q` |
+| **Quick Run current file** | `Ctrl+Alt+N` | Autos window | `Ctrl+Alt+V, A` |
 | Comment / Uncomment | `Ctrl+K, Ctrl+C` / `Ctrl+K, Ctrl+U` | Format Document | `Ctrl+K, Ctrl+D` |
 | Quick Find / Replace | `Ctrl+F` / `Ctrl+H` | Find in Files | `Ctrl+Shift+F` |
 | Go To Line | `Ctrl+G` | Navigate Backward / Forward | `Ctrl+-` / `Ctrl+Shift+-` |
@@ -119,7 +159,7 @@ theme:
 }
 ```
 
-User themes live in `~/.local/share/NovaStudio/NovaStudio/themes/`. The full role
+User themes live in `~/.local/share/VisualStudioLinux/VisualStudioLinux/themes/`. The full role
 reference is in [docs/THEMING.md](docs/THEMING.md).
 
 ## Project layout

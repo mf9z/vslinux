@@ -93,13 +93,16 @@ private:
     QString currentFile() const;
     QVector<Project *> projectsFor(const QString &scope) const;
     void runBuild(BuildManager::Action action, const QVector<Project *> &projects,
-                  std::function<void(bool ok)> then = {});
+                  std::function<void(bool ok)> then = {}, std::shared_ptr<Project> loose = {});
     void buildFor(BuildManager::Action action, const QString &scope);
     void compileCurrentFile();
     void runCodeAnalysis();
     bool launchTarget(QString *program, QString *args, QString *workDir, QString *why);
     void startDebugging();
     void startWithoutDebugging();
+    // Quick Run: compile the current C/C++ file on its own and run (or debug)
+    // it, whether or not a solution is open. Like running "hello.cpp" in one click.
+    void quickRun(bool debug);
     void stopDebugging();
     void restartDebugging();
     void onDebuggerState(Debugger::State s);
@@ -146,6 +149,7 @@ private:
     FindResults *m_find = nullptr;
     TerminalPane *m_terminal = nullptr;
     LocalsPane *m_locals = nullptr;
+    LocalsPane *m_autos = nullptr;
     WatchPane *m_watch = nullptr;
     CallStackPane *m_callStack = nullptr;
     BreakpointsPane *m_breakpoints = nullptr;

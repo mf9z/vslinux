@@ -88,9 +88,33 @@ bool isOperatorChar(QChar c)
 
 } // namespace
 
-bool isKeyword(QStringView w) { return keywordSet().contains(w.toString()); }
-bool isControlKeyword(QStringView w) { return controlSet().contains(w.toString()); }
-bool isKnownType(QStringView w) { return typeSet().contains(w.toString()); }
+// MAX_SIZE, NOVA_DEBUG: no lowercase letters (allocation-free toUpper() check).
+static bool isAllCaps(QStringView w)
+{
+    for (QChar c : w)
+        if (c.isLower())
+            return false;
+    return true;
+}
+
+// Views into the static word sets, so lookups need no temporary QString:
+// this runs for every identifier the highlighter sees.
+template <const QSet<QString> &(*Words)()>
+const QSet<QStringView> &viewSet()
+{
+    static const QSet<QStringView> v = [] {
+        QSet<QStringView> out;
+        out.reserve(Words().size());
+        for (const QString &w : Words())
+            out.insert(QStringView(w));
+        return out;
+    }();
+    return v;
+}
+
+bool isKeyword(QStringView w) { return viewSet<keywordSet>().contains(w); }
+bool isControlKeyword(QStringView w) { return viewSet<controlSet>().contains(w); }
+bool isKnownType(QStringView w) { return viewSet<typeSet>().contains(w); }
 
 const QStringList &keywords()
 {
@@ -339,10 +363,10 @@ LineResult lexLine(QStringView s, int state, QString *rawDelimiter)
                 continue;
             }
             Token t = Token::Plain;
-            const QString w = word.toString();
-            if (controlSet().contains(w)) {
+            const QStringView w = word;
+            if (isControlKeyword(w)) {
                 t = Token::Control;
-            } else if (keywordSet().contains(w)) {
+            } else if (isKeyword(w)) {
                 t = Token::Keyword;
             } else {
                 int k = i;
@@ -350,7 +374,7 @@ LineResult lexLine(QStringView s, int state, QString *rawDelimiter)
                     ++k;
                 const bool call = k < n && s.at(k) == u'(';
                 const bool scope = k + 1 < n && s.at(k) == u':' && s.at(k + 1) == u':';
-                const bool templ = k < n && s.at(k) == u'<' && (typeSet().contains(w) || (w.at(0).isUpper()));
+                const bool templ = k < n && s.at(k) == u'<' && (isKnownType(w) || (w.at(0).isUpper()));
                 if (prevWordToken == Token::Keyword
                     && (prevWord == u"class" || prevWord == u"struct" || prevWord == u"enum"
                         || prevWord == u"union" || prevWord == u"typename"))
@@ -361,9 +385,9 @@ LineResult lexLine(QStringView s, int state, QString *rawDelimiter)
                     t = (w == u"std" || !w.at(0).isUpper()) ? Token::Namespace : Token::Type;
                 else if (call)
                     t = Token::Function;
-                else if (typeSet().contains(w) || templ)
+                else if (isKnownType(w) || templ)
                     t = Token::Type;
-                else if (w.size() > 1 && w == w.toUpper() && !w.at(0).isDigit())
+                else if (w.size() > 1 && !w.at(0).isDigit() && isAllCaps(w))
                     t = Token::Macro;
             }
             push(start, i - start, t);

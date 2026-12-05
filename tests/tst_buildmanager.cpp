@@ -128,7 +128,7 @@ private slots:
     void flagChangeForcesRebuild()
     {
         QVERIFY(run(BuildManager::Action::Build).ok());
-        Settings::set(QStringLiteral("build/extraFlags"), QStringLiteral("-DNOVA_TEST_FLAG=1"));
+        Settings::set(QStringLiteral("build/extraFlags"), QStringLiteral("-DVSL_TEST_FLAG=1"));
         const auto s = run(BuildManager::Action::Build);
         Settings::set(QStringLiteral("build/extraFlags"), QString());
         QCOMPARE(s.succeeded, 1);

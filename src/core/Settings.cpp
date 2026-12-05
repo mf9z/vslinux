@@ -64,7 +64,7 @@ Settings &Settings::instance()
 }
 
 Settings::Settings()
-    : m_settings(QStringLiteral("NovaStudio"), QStringLiteral("NovaStudio"))
+    : m_settings(QStringLiteral("VisualStudioLinux"), QStringLiteral("VisualStudioLinux"))
 {
 }
 
