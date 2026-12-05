@@ -33,6 +33,7 @@ class SolutionExplorer;
 class TaskList;
 class TerminalPane;
 class TitleBar;
+class Updater;
 class WatchPane;
 
 class MainWindow : public QMainWindow
@@ -103,6 +104,11 @@ private:
     // Quick Run: compile the current C/C++ file on its own and run (or debug)
     // it, whether or not a solution is open. Like running "hello.cpp" in one click.
     void quickRun(bool debug);
+    // Self-updater (scripts/install.sh installs): status bar, bell, Help menu.
+    void setupUpdater();
+    void checkForUpdates();
+    void onUpdaterState();
+    void restartForUpdate();
     void stopDebugging();
     void restartDebugging();
     void onDebuggerState(Debugger::State s);
@@ -161,6 +167,10 @@ private:
     QComboBox *m_configBox = nullptr;
     QComboBox *m_platformBox = nullptr;
     QToolButton *m_startButton = nullptr;
+    QToolButton *m_bell = nullptr;
+    QToolButton *m_updateButton = nullptr; // "Restart to update" etc.
+    Updater *m_updater = nullptr;
+    bool m_manualUpdateCheck = false;
     QMenu *m_recentFiles = nullptr;
     QMenu *m_recentSolutions = nullptr;
     QMenu *m_windowMenu = nullptr;

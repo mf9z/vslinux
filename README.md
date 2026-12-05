@@ -69,7 +69,26 @@ already know. It's a native Qt app, no Electron:
 
 ## Install
 
-There's no prebuilt release yet, so build it. It takes about a minute:
+One line. It builds from source (a minute or two), installs to `~/.local`
+and puts **Visual Studio Linux** in your app menu. No sudo:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mf9z/vslinux/main/scripts/install.sh | bash
+```
+
+That copy keeps itself up to date. A few seconds after it starts, and every
+four hours after that, it checks GitHub. When there are new commits it pulls
+them, rebuilds at low priority and reinstalls, all in the background. Then
+**Restart to update** shows up in the status bar. The bell next to it shows
+what's going on, and **Help > Check for Updates** checks right away. Both
+can be turned off in **Tools > Options > Environment > General**.
+
+Running the script again updates too. It keeps its clone in
+`~/.local/share/vslinux`. To remove everything, delete that folder,
+`~/.local/bin/vslinux`, `~/.local/share/applications/vslinux.desktop` and
+`~/.local/share/icons/hicolor/scalable/apps/vslinux.svg`.
+
+Or build it by hand, without the updater:
 
 ```sh
 git clone https://github.com/mf9z/vslinux && cd vslinux
@@ -78,9 +97,8 @@ cmake --build --preset release
 ./build/release/src/vslinux
 ```
 
-`sudo cmake --install build/release` puts `vslinux` on your PATH and in your
-app menu. On Arch there's a [`PKGBUILD`](packaging/arch/PKGBUILD) that builds
-the latest commit.
+On Arch there's also a [`PKGBUILD`](packaging/arch/PKGBUILD) that builds the
+latest commit.
 
 ### Needs
 
@@ -210,6 +228,7 @@ More in [docs/BUILDING.md](docs/BUILDING.md) and [CONTRIBUTING.md](CONTRIBUTING.
 - [ ] semantic IntelliSense through clangd
 - [ ] CMake projects
 - [ ] a Git Changes window
+- [x] installs in one line and updates itself
 - [ ] prebuilt releases
 
 ## Not Microsoft

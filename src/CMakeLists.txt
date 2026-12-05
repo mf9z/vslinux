@@ -4,6 +4,7 @@ add_library(vslcore STATIC
     core/Theme.cpp               core/Theme.h
     core/ThemeManager.cpp        core/ThemeManager.h
     core/IconProvider.cpp        core/IconProvider.h
+    core/Updater.cpp             core/Updater.h
     project/Solution.cpp         project/Solution.h
     project/ProjectTemplates.cpp project/ProjectTemplates.h
     build/Diagnostic.h
@@ -45,6 +46,26 @@ add_library(vslcore STATIC
     ${CMAKE_SOURCE_DIR}/resources/resources.qrc
 )
 
+# The commit the binary is built from (vsl_commit.h), refreshed on every build
+# but only rewritten when it changes.
+set(VSL_GENERATED ${CMAKE_BINARY_DIR}/generated)
+execute_process(COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR} -DOUT=${VSL_GENERATED}/vsl_commit.h
+                -P ${CMAKE_SOURCE_DIR}/cmake/GitCommit.cmake)
+add_custom_target(vsl_commit
+    COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR} -DOUT=${VSL_GENERATED}/vsl_commit.h
+            -P ${CMAKE_SOURCE_DIR}/cmake/GitCommit.cmake
+    BYPRODUCTS ${VSL_GENERATED}/vsl_commit.h
+    VERBATIM)
+add_dependencies(vslcore vsl_commit)
+target_include_directories(vslcore PRIVATE ${VSL_GENERATED})
+
+# Self-updater, for installs made by scripts/install.sh. Only Updater.cpp sees
+# these paths, so toggling the option doesn't rebuild everything.
+if(VSL_UPDATER)
+    set_source_files_properties(core/Updater.cpp PROPERTIES COMPILE_DEFINITIONS
+        "VSL_UPDATER=1;VSL_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\";VSL_BUILD_DIR=\"${CMAKE_BINARY_DIR}\";VSL_INSTALL_PREFIX=\"${CMAKE_INSTALL_PREFIX}\"")
+endif()
+
 # Icons and themes are compiled into the library (Q_INIT_RESOURCE in main).
 set_target_properties(vslcore PROPERTIES AUTORCC ON)
 target_include_directories(vslcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -63,7 +84,10 @@ set_target_properties(vslinux PROPERTIES OUTPUT_NAME vslinux)
 
 include(GNUInstallDirs)
 install(TARGETS vslinux RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${CMAKE_SOURCE_DIR}/packaging/vslinux.desktop
+# Absolute Exec path, so the menu entry works even when the install prefix
+# (~/.local for scripts/install.sh) isn't on the desktop session's PATH.
+configure_file(${CMAKE_SOURCE_DIR}/packaging/vslinux.desktop.in ${CMAKE_BINARY_DIR}/vslinux.desktop @ONLY)
+install(FILES ${CMAKE_BINARY_DIR}/vslinux.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_SOURCE_DIR}/resources/icons/app/vslinux.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)

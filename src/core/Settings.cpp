@@ -22,6 +22,8 @@ const QHash<QString, QVariant> &defaults()
         {QStringLiteral("editor/fontFamily"), QString()},
         {QStringLiteral("editor/fontSize"), 10},
         {QStringLiteral("editor/tabSize"), 4},
+        {QStringLiteral("env/checkUpdates"), true},
+        {QStringLiteral("env/autoInstallUpdates"), true},
         {QStringLiteral("editor/insertSpaces"), true},
         {QStringLiteral("editor/lineNumbers"), true},
         {QStringLiteral("editor/wordWrap"), false},

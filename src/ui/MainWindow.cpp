@@ -228,6 +228,7 @@ MainWindow::MainWindow(QWidget *parent)
     updateConfigCombos();
     updateActions();
     setStatus(tr("Ready"));
+    setupUpdater();
 }
 
 MainWindow::~MainWindow()
@@ -642,6 +643,8 @@ void MainWindow::createActions()
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://en.cppreference.com/")));
     });
     act(QStringLiteral("help.shortcuts"), tr("&Keyboard Shortcuts"), QStringLiteral("keyword"), {}, [this] { showShortcuts(); });
+    act(QStringLiteral("help.checkUpdates"), tr("Check for &Updates..."), QStringLiteral("refresh"), {},
+        [this] { checkForUpdates(); });
     act(QStringLiteral("help.about"), tr("&About Visual Studio Linux"), QStringLiteral("info"), {}, [this] {
         AboutDialog(this).exec();
     });
@@ -744,7 +747,7 @@ void MainWindow::createMenus()
     m_windowMenu = mb->addMenu(tr("&Window"));
     connect(m_windowMenu, &QMenu::aboutToShow, this, &MainWindow::rebuildWindowMenu);
     QMenu *help = mb->addMenu(tr("&Help"));
-    add(help, {"help.view", "help.cppref", "", "help.shortcuts", "", "help.about"});
+    add(help, {"help.view", "help.cppref", "", "help.shortcuts", "", "help.checkUpdates", "help.about"});
 
     connect(file, &QMenu::aboutToShow, this, &MainWindow::rebuildRecentMenus);
 
@@ -989,13 +992,17 @@ void MainWindow::createStatusBar()
     connect(scm, &QToolButton::clicked, a(QStringLiteral("git.init")), &QAction::trigger);
     QToolButton *repo = mk(tr("⎇ Select Repository ▴"), tr("Show Git status in the terminal"));
     connect(repo, &QToolButton::clicked, a(QStringLiteral("git.status")), &QAction::trigger);
-    auto *bell = new QToolButton(sb);
-    bell->setAutoRaise(true);
-    IconProvider::bind(bell, QStringLiteral("notification"));
-    bell->setToolTip(tr("No new notifications"));
+    m_updateButton = mk(QString(), QString());
+    m_updateButton->setObjectName(QStringLiteral("UpdateButton"));
+    m_updateButton->hide();
+    m_bell = new QToolButton(sb);
+    m_bell->setAutoRaise(true);
+    IconProvider::bind(m_bell, QStringLiteral("notification"));
+    m_bell->setToolTip(tr("No new notifications"));
+    sb->addPermanentWidget(m_updateButton);
     sb->addPermanentWidget(scm);
     sb->addPermanentWidget(repo);
-    sb->addPermanentWidget(bell);
+    sb->addPermanentWidget(m_bell);
 }
 
 // ------------------------------------------------------------------ menus

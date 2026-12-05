@@ -17,6 +17,7 @@ endif()
 
 option(VSL_BUILD_TESTS "Build the unit tests" ON)
 option(VSL_ENABLE_LTO "Enable link-time optimisation for release builds" ON)
+option(VSL_UPDATER "Build the self-updater (scripts/install.sh turns this on)" OFF)
 option(VSL_NATIVE "Tune for the build machine's CPU (-march=native)" OFF)
 
 if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

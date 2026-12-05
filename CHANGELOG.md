@@ -9,6 +9,10 @@ All notable changes to this project are documented here. The format follows
 First public release.
 
 ### Added
+- One-line install (`scripts/install.sh`) to `~/.local` with an app menu
+  entry, and a self-updater: background check every four hours, pull,
+  low-priority rebuild and reinstall, then "Restart to update". Help > Check
+  for Updates, a notification bell, and settings to turn it off.
 - Quick Run (`Ctrl+Alt+N`) and Quick Debug: compile and run the current file on
   its own, with no project needed.
 - Autos window; search (`Ctrl+E`) and Search Depth in Autos, Locals and Watch;

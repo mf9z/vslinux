@@ -28,9 +28,12 @@
 #include "panels/TaskList.h"
 #include "panels/TerminalPane.h"
 #include "project/Solution.h"
+#include "core/Updater.h"
 
 #include <QAction>
 #include <QApplication>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QRegularExpression>
 #include <QTextBlock>
 #include <QTextDocument>
@@ -1246,4 +1249,147 @@ void MainWindow::showShortcuts()
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     v->addWidget(buttons);
     dlg.exec();
+}
+
+// ------------------------------------------------------------------ updates
+
+void MainWindow::setupUpdater()
+{
+    m_updater = new Updater(this);
+    connect(m_updater, &Updater::output, this, [this](const QString &t) { m_output->append(QStringLiteral("Updates"), t); });
+    connect(m_updater, &Updater::stateChanged, this, &MainWindow::onUpdaterState);
+    connect(m_updateButton, &QToolButton::clicked, this, [this] {
+        switch (m_updater->state()) {
+        case Updater::State::Ready:
+            restartForUpdate();
+            break;
+        case Updater::State::Available:
+            m_updater->install();
+            break;
+        default:
+            m_output->show(QStringLiteral("Updates"));
+            showDock(m_docks.value(QStringLiteral("output")));
+            break;
+        }
+    });
+
+    // The bell holds notifications, like VS: here, the update status.
+    auto *menu = new QMenu(m_bell);
+    connect(menu, &QMenu::aboutToShow, this, [this, menu] {
+        menu->clear();
+        menu->addAction(m_updater->statusText())->setEnabled(false);
+        menu->addSeparator();
+        const Updater::State s = m_updater->state();
+        if (s == Updater::State::Ready)
+            menu->addAction(tr("Restart to Update"), this, &MainWindow::restartForUpdate);
+        if (s == Updater::State::Available || s == Updater::State::Failed)
+            menu->addAction(tr("Install Update"), m_updater, &Updater::install);
+        menu->addAction(a(QStringLiteral("help.checkUpdates")));
+        menu->addAction(tr("Show Update Log"), this, [this] {
+            m_output->show(QStringLiteral("Updates"));
+            showDock(m_docks.value(QStringLiteral("output")));
+        });
+        menu->addAction(tr("What's New"), this, [] {
+            QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/mf9z/vslinux/commits/main")));
+        });
+    });
+    m_bell->setMenu(menu);
+    m_bell->setPopupMode(QToolButton::InstantPopup);
+    m_bell->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }"));
+
+    if (!Updater::builtIn())
+        return;
+    auto autoCheck = [this] {
+        if (Settings::flag(QStringLiteral("env/checkUpdates")))
+            m_updater->check(Settings::flag(QStringLiteral("env/autoInstallUpdates")));
+    };
+    QTimer::singleShot(8000, this, autoCheck); // after startup has settled
+    auto *timer = new QTimer(this);
+    timer->setInterval(4 * 60 * 60 * 1000);
+    connect(timer, &QTimer::timeout, this, autoCheck);
+    timer->start();
+}
+
+void MainWindow::checkForUpdates()
+{
+    switch (m_updater->state()) {
+    case Updater::State::Disabled:
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
+                                 tr("This copy was built from source without the updater, so it can't update itself.\n\n"
+                                    "Install it with scripts/install.sh to get automatic updates."));
+        return;
+    case Updater::State::Ready:
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"), m_updater->statusText() + u'\n' + tr("Restart now?"))
+            == QMessageBox::Yes)
+            restartForUpdate();
+        return;
+    case Updater::State::Installing:
+        m_output->show(QStringLiteral("Updates"));
+        showDock(m_docks.value(QStringLiteral("output")));
+        return;
+    default:
+        break;
+    }
+    m_manualUpdateCheck = true;
+    m_updater->check(Settings::flag(QStringLiteral("env/autoInstallUpdates")));
+}
+
+void MainWindow::onUpdaterState()
+{
+    using S = Updater::State;
+    const S s = m_updater->state();
+    const QString status = m_updater->statusText();
+    m_bell->setToolTip(status);
+    IconProvider::bind(m_bell, s == S::Ready || s == S::Available ? QStringLiteral("notification-new")
+                                                                   : QStringLiteral("notification"));
+    m_updateButton->setToolTip(status);
+    m_updateButton->setVisible(s == S::Installing || s == S::Ready || s == S::Available || s == S::Failed);
+    switch (s) {
+    case S::Installing:
+        m_updateButton->setText(tr("⟳ Updating..."));
+        break;
+    case S::Ready:
+        m_updateButton->setText(tr("↻ Restart to update"));
+        break;
+    case S::Available:
+        m_updateButton->setText(tr("⬇ Update available"));
+        break;
+    case S::Failed:
+        m_updateButton->setText(tr("⚠ Update failed"));
+        break;
+    default:
+        break;
+    }
+    if (!m_manualUpdateCheck || s == S::Checking)
+        return;
+    m_manualUpdateCheck = false;
+    switch (s) {
+    case S::UpToDate:
+        QMessageBox::information(this, QStringLiteral("Visual Studio Linux"),
+                                 status + u'\n' + u'\n' + tr("Version %1 (%2)").arg(QStringLiteral(VSL_VERSION), Updater::buildCommit().left(7)));
+        break;
+    case S::Available:
+        if (QMessageBox::question(this, QStringLiteral("Visual Studio Linux"), status + u'\n' + tr("Download and install it now?"))
+            == QMessageBox::Yes)
+            m_updater->install();
+        break;
+    case S::Installing:
+        m_output->show(QStringLiteral("Updates"));
+        showDock(m_docks.value(QStringLiteral("output")));
+        break;
+    case S::Failed:
+        QMessageBox::warning(this, QStringLiteral("Visual Studio Linux"), status);
+        break;
+    default:
+        break;
+    }
+}
+
+void MainWindow::restartForUpdate()
+{
+    // Reopen the same solution in the new version.
+    QStringList args;
+    if (m_solution && !m_solution->filePath.isEmpty())
+        args << m_solution->filePath;
+    m_updater->restart(this, args);
 }

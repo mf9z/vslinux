@@ -28,6 +28,7 @@ The binary is `build/<preset>/src/vslinux`.
 |---|---|---|
 | `VSL_BUILD_TESTS` | `ON` | Build the QtTest suites in `tests/`. |
 | `VSL_ENABLE_LTO` | `ON` | Link-time optimisation for Release builds (when the toolchain supports it). |
+| `VSL_UPDATER` | `OFF` | Build the self-updater. `scripts/install.sh` turns it on; it updates the git checkout the build came from, rebuilds and reinstalls. |
 | `VSL_NATIVE` | `OFF` | Add `-march=native`. Use it for a personal build, not for packages. |
 
 ## Tests
@@ -46,6 +47,7 @@ The binary is `build/<preset>/src/vslinux`.
 | `tst_buildmanager` | Real GCC builds: incremental, header changes, errors, flag changes, clean. |
 | `tst_debugger` | Real GDB session: breakpoints, locals, evaluate, stepping, exit code. |
 | `tst_quickrun` | Quick Run end to end: a lone hello-world `main.cpp` is built and run; compile errors stop the run. |
+| `tst_updater` | The self-updater against a local git remote: up to date, new commits fetched and built, auto-install, a failing build. |
 | `tst_perf` | Performance benchmarks with regression thresholds (see [PERFORMANCE.md](PERFORMANCE.md)). |
 
 ## Screenshots

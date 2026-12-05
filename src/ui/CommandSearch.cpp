@@ -3,6 +3,7 @@
 #include "core/IconProvider.h"
 
 #include <QAction>
+#include <QCoreApplication>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>

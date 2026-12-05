@@ -3,6 +3,7 @@
 #include "ThemeEditorPage.h"
 #include "build/Runner.h"
 #include "core/Settings.h"
+#include "core/Updater.h"
 #include "core/ThemeManager.h"
 
 #include <QCheckBox>
@@ -61,6 +62,14 @@ OptionsDialog::OptionsDialog(QWidget *parent, const QString &initialPage)
         bindCheck(f, tr("Reopen documents on solution load"), QStringLiteral("env/restoreSession"));
         bindCheck(f, tr("Show status bar"), QStringLiteral("env/statusBar"));
         bindSpin(f, tr("UI font size (pt, 0 = system):"), QStringLiteral("env/uiFontSize"), 0, 20, tr("System"));
+        bindCheck(f, tr("Check for updates automatically"), QStringLiteral("env/checkUpdates"));
+        bindCheck(f, tr("Download and install updates in the background"), QStringLiteral("env/autoInstallUpdates"));
+        auto *version = new QLabel(tr("%1 (%2)%3")
+                                       .arg(QStringLiteral(VSL_VERSION), Updater::buildCommit().left(7),
+                                            Updater::builtIn() ? QString()
+                                                               : tr(". Automatic updates need an install made by scripts/install.sh")));
+        version->setWordWrap(true);
+        f->addRow(tr("Version:"), version);
         auto *reset = new QPushButton(tr("Reset Window Layout"));
         reset->setToolTip(tr("Restores the default tool window layout the next time Visual Studio Linux starts."));
         connect(reset, &QPushButton::clicked, this, [reset] {
